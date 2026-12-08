@@ -117,7 +117,22 @@ def safe_error(exc):
     if code in (401, 403):
         return "API access denied. Check the configured key and project access."
     if code == 429:
-        return "API quota or rate limit reached. Check billing and try later."
+        body = getattr(exc, "body", None)
+        error = body.get("error", body) if isinstance(body, dict) else {}
+        if not isinstance(error, dict):
+            error = {}
+        labels = {
+            value for value in (error.get("code"), error.get("type")) if isinstance(value, str)
+        }
+        if labels & {
+            "insufficient_quota",
+            "credit_balance_exhausted",
+            "billing_hard_limit_reached",
+        }:
+            return "API credits or spending limit exhausted. Check project billing before retrying."
+        if "rate_limit_exceeded" in labels:
+            return "API rate limit reached. Wait briefly before trying again."
+        return "API request limited (429). Check project quota and rate limits before retrying."
     if code in (400, 404):
         return "The configured model or request is unavailable. Check model settings."
     return "Could not reach the AI service. Check your connection and retry."

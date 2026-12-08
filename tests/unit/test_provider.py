@@ -102,3 +102,20 @@ def test_errors_do_not_echo_request_or_key():
         asyncio.run(provider(Broken()).answer(Turn(""), "Question"))
     assert "secret" not in str(error.value)
     assert "private" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "body,expected",
+    [
+        ({"code": "credit_balance_exhausted", "type": "insufficient_quota"}, "billing"),
+        ({"error": {"code": "rate_limit_exceeded"}}, "Wait briefly"),
+        ({"code": ["malformed"], "message": "private secret"}, "(429)"),
+    ],
+)
+def test_429_classification_is_specific_and_redacted(body, expected):
+    from app.adapters.vision.openai_provider import safe_error
+
+    error = SimpleNamespace(status_code=429, body=body)
+    message = safe_error(error)
+    assert expected in message
+    assert "private" not in message and "secret" not in message
