@@ -46,9 +46,7 @@ and refuses conflicts. The shortcut opens quick ask; the application menu opens 
    no full-desktop fallback. Text-only questions work without a captured frame.
 
 Local-only mode is enabled by default and blocks provider requests. Cloud use needs
-an OpenAI key and local-only disabled in Settings. The native secure key setup flow
-has not yet returned a confirmed project target in this development session; no key
-has been created or saved. Never paste a key into a chat or commit it. The app reads
+an OpenAI key and local-only disabled in Settings. Secure key setup completed for this checkout. The first live test returned a quota/rate-limit error; successful cloud answers remain unverified. Never paste a key into a chat or commit it. The app reads
 `OPENAI_API_KEY`, or an owner-only (0600) `.env.local` / XDG `saypoint/.env` file.
 Vision and transcription models are configurable; defaults are `gpt-4.1-mini` and
 `gpt-4o-mini-transcribe`.

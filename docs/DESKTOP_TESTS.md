@@ -15,7 +15,7 @@ No X11 result satisfies a Wayland gate.
 | Full frame never sent without region | Mock provider payload tests pass | Pending |
 | Mic recording, stop, bounded WAV | Silent virtual source native smoke | Physical-device checks pending |
 | Mic unplug / source permission changes | Handling implemented | Pending |
-| Cloud transcription and answer | Mock client tests only; key target missing | Pending |
+| Cloud transcription and answer | Mocks pass; key configured; live text request returned 429 | Pending |
 | Esc/Stop, expiry, stale replies, lock hooks | Qt tests pass; global Esc absent | Pending |
 | Monitor unplug / scale changes | Geometry tests and cancellation hooks | Pending |
 | Top-bar menu / popup placement / test ring click-through | JS/schema checks only; Shell reload needed | Pending |

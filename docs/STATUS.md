@@ -39,8 +39,9 @@ The source note has not been changed. This is a development alpha, not productio
 
 ## Open gates
 
-- Secure key picker returned a name but no confirmed organization/project IDs, including
-  the retry. No key created or written; live transcription and vision calls untested.
+- Secure key setup completed after the picker selection and local destination confirmation.
+  Saypoint loads the ignored owner-only `.env.local`. A synthetic text request returned
+  HTTP 429 (quota/rate limit); no successful live answer yet. Vision/audio remain untested.
 - Real portal capture/deny/revoke, Wayland placement, mixed DPI, multiple monitors,
   physical mic disconnect, lock/suspend and accessibility need desktop acceptance.
 - Original-plan local whisper.cpp, OCR grounding, cited search, speech output, trusted
