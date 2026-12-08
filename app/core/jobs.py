@@ -24,7 +24,10 @@ class AsyncJob(QThread):
             self.failed.emit(self.turn.turn_id, "This step timed out. Try again.")
         except Exception as exc:
             from app.adapters.vision.openai_provider import ProviderError
-            self.failed.emit(self.turn.turn_id,
-                             str(exc) if isinstance(exc, ProviderError) else self.error_message)
+
+            self.failed.emit(
+                self.turn.turn_id,
+                str(exc) if isinstance(exc, ProviderError) else self.error_message,
+            )
         finally:
             self.operation = None

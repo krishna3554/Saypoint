@@ -18,7 +18,8 @@ class Preferences(BaseModel):
     local_only: bool = True
     vision_model: str = Field(default="gpt-4.1-mini", pattern=r"^[a-zA-Z0-9._:-]{1,100}$")
     transcription_model: str = Field(
-        default="gpt-4o-mini-transcribe", pattern=r"^[a-zA-Z0-9._:-]{1,100}$")
+        default="gpt-4o-mini-transcribe", pattern=r"^[a-zA-Z0-9._:-]{1,100}$"
+    )
     microphone_id: str = ""
     shortcut: str = "<Super><Alt>v"
 
