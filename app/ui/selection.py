@@ -17,6 +17,7 @@ class SelectionCanvas(QWidget):
         self.image = None
         self.frame_id = ""
         self.points = []
+        self.history = []
         self.drawing = False
 
     def set_image(self, image, frame_id):
@@ -29,6 +30,7 @@ class SelectionCanvas(QWidget):
         self.image = None
         self.frame_id = ""
         self.points = []
+        self.history = []
         self.drawing = False
         self.update()
 
@@ -71,7 +73,26 @@ class SelectionCanvas(QWidget):
             self.points = []
             self.invalid.emit(str(exc))
         else:
+            self.history.append(list(self.points))
+            self.history = self.history[-20:]
             self.selected.emit(region)
+        self.update()
+
+    def clear_selection(self):
+        self.points = []
+        self.history = []
+        self.drawing = False
+        self.drawing_started.emit()
+        self.update()
+
+    def undo_selection(self):
+        self.drawing_started.emit()
+        self.drawing = False
+        if self.history:
+            self.history.pop()
+        self.points = list(self.history[-1]) if self.history else []
+        if self.image is not None and self.points:
+            self.selected.emit(mask_selection(self.image, self.points, self.frame_id))
         self.update()
 
     def paintEvent(self, event):

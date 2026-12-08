@@ -40,13 +40,14 @@ and refuses conflicts. The shortcut opens quick ask; the application menu opens 
    briefly, receives one frame in memory, and closes the sharing session.
 2. Draw a closed circle or lasso on the frozen preview. Review the cropped image:
    pixels outside the selection are black. Only this masked crop can be sent.
+   Undo selection restores the previous region; Clear selection removes selection history.
 3. Type a question, or explicitly **Record**, stop, then **Transcribe**. Transcription
    uploads the recording; its editable text is returned to the question field.
 4. Explicitly send the question. An image requires a valid selected region; there is
    no full-desktop fallback. Text-only questions work without a captured frame.
 
 Local-only mode is enabled by default and blocks provider requests. Cloud use needs
-an OpenAI key and local-only disabled in Settings. Secure key setup completed for this checkout. The first live test returned a quota/rate-limit error; successful cloud answers remain unverified. Never paste a key into a chat or commit it. The app reads
+an OpenAI key and local-only disabled in Settings. Secure key setup completed for this checkout. The first live test returned `credit_balance_exhausted` (HTTP 429); successful cloud answers remain unverified. Never paste a key into a chat or commit it. The app reads
 `OPENAI_API_KEY`, or an owner-only (0600) `.env.local` / XDG `saypoint/.env` file.
 Vision and transcription models are configurable; defaults are `gpt-4.1-mini` and
 `gpt-4o-mini-transcribe`.

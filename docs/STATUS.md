@@ -41,13 +41,33 @@ The source note has not been changed. This is a development alpha, not productio
 
 - Secure key setup completed after the picker selection and local destination confirmation.
   Saypoint loads the ignored owner-only `.env.local`. A synthetic text request returned
-  HTTP 429 (quota/rate limit); no successful live answer yet. Vision/audio remain untested.
+  HTTP 429: `credit_balance_exhausted`, type `insufficient_quota`. This is exhausted
+  API balance, not transient throttling. No successful live answer yet; vision/audio
+  remain blocked. Billing was not changed and private content was not transmitted.
 - Real portal capture/deny/revoke, Wayland placement, mixed DPI, multiple monitors,
   physical mic disconnect, lock/suspend and accessibility need desktop acceptance.
 - Original-plan local whisper.cpp, OCR grounding, cited search, speech output, trusted
-  live-desktop marking, undo, onboarding, signed packaging and pilot benchmarks pending.
+  live-desktop marking, onboarding, signed packaging and pilot benchmarks pending.
 - No DEB, signing, upgrade/rollback or clean-machine installation validation yet.
 - GitHub repository was empty when checked; no default branch or PR base exists.
   No default-branch push, PR, merge or release has been performed.
 
 Automated fixtures and X11 startup do not satisfy Wayland release gates.
+
+## Follow-up validation
+
+- Added bounded selection undo and clear; history is discarded when its frame clears.
+- Added distinct sanitized messages for exhausted quota, temporary throttling, and
+  unclassified HTTP 429. Tests cover malformed errors without echoing response bodies.
+- Fifty synthetic capture/record/stop turns clear context and return indicators to off.
+  This checks state cleanup, not real-device leak measurements or suspend/reconnect.
+- Native X11 empty-Home and temporary silent-microphone checks passed again.
+- Current GStreamer run skips: system GstApp/GstVideo remain missing; the earlier
+  temporary typelibs are no longer available. The historical synthetic pass stands.
+- GitHub publication is gated on live AI and outstanding desktop acceptance. Owner
+  authorized a minimal main baseline if necessary, focused PRs and normal merges only
+  after those gates pass. No baseline, PR, push or merge has been performed.
+
+- Final regression: 76 passed, 1 skipped (missing GStreamer base typelibs); lint and
+  formatting pass. Current wheel content audit passed, including exclusion of credentials
+  and captured media. Installed into a separate temporary environment for startup checks.

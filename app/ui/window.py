@@ -165,6 +165,10 @@ class Window(QMainWindow):
         self.canvas.drawing_started.connect(self.clear_selection)
         self.canvas.hide()
         layout.addWidget(self.canvas, 1)
+        selection_controls = QHBoxLayout()
+        selection_controls.addWidget(button("Undo selection", self.canvas.undo_selection))
+        selection_controls.addWidget(button("Clear selection", self.canvas.clear_selection))
+        layout.addLayout(selection_controls)
         self.review = QLabel()
         self.review.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.review.setAccessibleName("Exact masked image to be sent")
@@ -375,7 +379,7 @@ class Window(QMainWindow):
         )
         self.review.show()
         self.refresh_disclosure()
-        self.set_status("Review the masked crop above, then type or record your question.")
+        self.set_status("Review the masked crop, then type or record your question.")
 
     def record(self):
         if self.mic.active:

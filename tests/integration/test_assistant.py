@@ -131,3 +131,38 @@ def test_missing_key_preserves_typed_fallback_and_recovers(window, monkeypatch):
     assert "not configured" in window.status_label.text()
     assert window.query.text() == "Question"
     assert not window.jobs
+
+
+def test_fifty_synthetic_turns_stop_without_retained_context(window):
+    for index in range(50):
+        turn = window.new_turn()
+        window.captured(turn.turn_id, Pixels(20, 20, b"\0" * 1200, "fixture"))
+        window.query.setText(f"Synthetic question {index}")
+        window.record()
+        window.record()
+        assert window.wav and not window.mic.active
+        window.cancel()
+        assert window.canvas.image is None and window.region is None
+        assert not window.wav and not window.jobs and window.turn is None
+        assert not window.query.text() and not window.answer.toPlainText()
+        assert window.indicators.text() == "MIC OFF · SCREEN OFF"
+
+
+def test_undo_and_clear_never_reuse_previous_frame(window):
+    from PySide6.QtCore import QPointF
+
+    turn = window.new_turn()
+    window.captured(turn.turn_id, Pixels(40, 40, b"\0" * 4800, "fixture"))
+    first = [QPointF(x, y) for x, y in [(1, 1), (15, 1), (15, 15), (1, 15), (1, 1)]]
+    second = [QPointF(x, y) for x, y in [(20, 20), (35, 20), (35, 35), (20, 35), (20, 20)]]
+    window.canvas.history = [first, second]
+    window.canvas.points = second
+    window.canvas.undo_selection()
+    assert window.region is not None and window.region.frame_id == window.frame_id
+    assert window.canvas.points == first
+    window.canvas.clear_selection()
+    assert window.region is None and not window.canvas.history
+    window.canvas.undo_selection()
+    assert window.region is None
+    window.cancel()
+    assert not window.canvas.history
