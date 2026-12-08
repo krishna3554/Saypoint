@@ -1,0 +1,8 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.saypoint" path="/org/gnome/shell/extensions/saypoint/">
+    <key name="executable" type="s">
+      <default>'saypoint'</default>
+      <summary>Absolute path to the installed Saypoint launcher, or saypoint on PATH</summary>
+    </key>
+  </schema>
+</schemalist>

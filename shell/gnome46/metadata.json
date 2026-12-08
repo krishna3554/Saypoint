@@ -1,0 +1,8 @@
+{
+  "uuid": "saypoint@local",
+  "name": "Saypoint",
+  "description": "Quick ask, full app menu, and GNOME popup placement for Saypoint.",
+  "settings-schema": "org.gnome.shell.extensions.saypoint",
+  "shell-version": ["46"],
+  "version": 2
+}

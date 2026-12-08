@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+*.png
+.env
+.env.*
+!.env.example
+*.wav
+*.pcm
+/core
+/core.*
+.local/

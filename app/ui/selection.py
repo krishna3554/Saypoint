@@ -1,0 +1,105 @@
+from PySide6.QtCore import QPointF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QWidget
+
+from app.core.selection import image_point, image_rect, mask_selection
+
+
+class SelectionCanvas(QWidget):
+    selected = Signal(object)
+    invalid = Signal(str)
+    drawing_started = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMinimumSize(320, 180)
+        self.setAccessibleName("Shared image. Drag a closed circle around the object.")
+        self.image = None
+        self.frame_id = ""
+        self.points = []
+        self.drawing = False
+
+    def set_image(self, image, frame_id):
+        self.clear()
+        self.image = image
+        self.frame_id = frame_id
+        self.update()
+
+    def clear(self):
+        self.image = None
+        self.frame_id = ""
+        self.points = []
+        self.drawing = False
+        self.update()
+
+    def target(self):
+        return image_rect(self.width(), self.height(), self.image.width(), self.image.height())
+
+    def mousePressEvent(self, event):
+        if self.image is None or event.button() != Qt.MouseButton.LeftButton:
+            return
+        point = image_point(event.position(), self.target(), self.image)
+        if point is None:
+            return
+        self.points = [point]
+        self.drawing = True
+        self.drawing_started.emit()
+        self.update()
+
+    def mouseMoveEvent(self, event):
+        if not self.drawing:
+            return
+        point = image_point(event.position(), self.target(), self.image)
+        if point is None or len(self.points) >= 10000:
+            self.drawing = False
+            self.points = []
+            self.invalid.emit("Keep the circle inside the image and try again.")
+        elif (point - self.points[-1]).manhattanLength() >= 1:
+            self.points.append(point)
+        self.update()
+
+    def mouseReleaseEvent(self, event):
+        if not self.drawing:
+            return
+        self.drawing = False
+        point = image_point(event.position(), self.target(), self.image)
+        if point is not None:
+            self.points.append(point)
+        try:
+            region = mask_selection(self.image, self.points, self.frame_id)
+        except ValueError as exc:
+            self.points = []
+            self.invalid.emit(str(exc))
+        else:
+            self.selected.emit(region)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        if self.image is None:
+            painter.setPen(QColor("#C9C4E6"))
+            painter.drawText(
+                self.rect(),
+                Qt.AlignmentFlag.AlignCenter,
+                "Share one display, then circle an object here.",
+            )
+            return
+        target = self.target()
+        painter.drawImage(target, self.image)
+        if self.points:
+            path = QPainterPath()
+
+            def view(p):
+                return QPointF(
+                    target.x() + p.x() * target.width() / self.image.width(),
+                    target.y() + p.y() * target.height() / self.image.height(),
+                )
+
+            path.moveTo(view(self.points[0]))
+            for point in self.points[1:]:
+                path.lineTo(view(point))
+            if not self.drawing:
+                path.closeSubpath()
+            painter.setPen(QPen(QColor("#FF5C8A"), 3))
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.drawPath(path)
