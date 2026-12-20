@@ -27,6 +27,7 @@ from app.core.session import Turn
 from app.core.settings import api_key, load_preferences
 from app.ui.preferences import PreferencesDialog
 from app.ui.selection import SelectionCanvas
+from app.ui.surfaces import Workspace
 from app.ui.theme import stylesheet
 
 
@@ -142,20 +143,52 @@ class Window(QMainWindow):
         self.capture_hidden = False
         self.setStyleSheet(stylesheet())
         self.setWindowTitle("Saypoint · Quick ask")
-        self.setMinimumWidth(580)
-        root = QWidget()
+        self.setMinimumWidth(540)
+        root = Workspace()
         self.setCentralWidget(root)
-        layout = QVBoxLayout(root)
+        outer = QHBoxLayout(root)
+        outer.setContentsMargins(24, 24, 24, 24)
+        self.sidebar = QWidget()
+        self.sidebar.setFixedWidth(190)
+        nav = QVBoxLayout(self.sidebar)
+        brand = QLabel("↗  saypoint")
+        brand.setObjectName("heading")
+        nav.addWidget(brand)
+        nav.addSpacing(28)
+        nav.addWidget(button("New conversation", self.open_app))
+        nav.addWidget(button("Settings", self.settings))
+        nav.addStretch()
+        privacy = QLabel("Your screen, your choice.\nOne frame. Only your selection.")
+        privacy.setWordWrap(True)
+        privacy.setObjectName("muted")
+        nav.addWidget(privacy)
+        outer.addWidget(self.sidebar)
+        outer.addStretch()
+        self.content = QWidget()
+        self.content.setObjectName("assistantCard")
+        self.content.setMaximumWidth(880)
+        outer.addWidget(self.content, 1, Qt.AlignmentFlag.AlignVCenter)
+        outer.addStretch()
+        layout = QVBoxLayout(self.content)
         layout.setContentsMargins(20, 16, 20, 16)
         layout.setSpacing(10)
         header = QHBoxLayout()
-        header.addWidget(QLabel("Saypoint"))
+        header.addWidget(QLabel("↗  saypoint"))
         self.indicators = QLabel("MIC OFF · SCREEN OFF")
         self.indicators.setObjectName("muted")
         header.addWidget(self.indicators, 1)
         header.addWidget(button("Settings", self.settings))
         header.addWidget(button("Stop · Esc", self.cancel))
         layout.addLayout(header)
+        self.welcome = QLabel("A little help, right where you are.")
+        self.welcome.setObjectName("heading")
+        self.welcome.setWordWrap(True)
+        layout.addWidget(self.welcome)
+        self.subtitle = QLabel("Ask a question. Circle something. Figure it out together.")
+        self.subtitle.setObjectName("muted")
+        self.subtitle.setWordWrap(True)
+        layout.addWidget(self.subtitle)
+        layout.addSpacing(12)
         self.status_label = QLabel("Ready. Share a screen or ask a text question.")
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
@@ -165,10 +198,13 @@ class Window(QMainWindow):
         self.canvas.drawing_started.connect(self.clear_selection)
         self.canvas.hide()
         layout.addWidget(self.canvas, 1)
-        selection_controls = QHBoxLayout()
+        self.selection_tools = QWidget()
+        selection_controls = QHBoxLayout(self.selection_tools)
+        selection_controls.setContentsMargins(0, 0, 0, 0)
         selection_controls.addWidget(button("Undo selection", self.canvas.undo_selection))
         selection_controls.addWidget(button("Clear selection", self.canvas.clear_selection))
-        layout.addLayout(selection_controls)
+        layout.addWidget(self.selection_tools)
+        self.selection_tools.hide()
         self.review = QLabel()
         self.review.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.review.setAccessibleName("Exact masked image to be sent")
@@ -231,6 +267,9 @@ class Window(QMainWindow):
     def quick_ask(self):
         self.cancel()
         self.mode = "popup"
+        self.sidebar.hide()
+        self.welcome.hide()
+        self.subtitle.hide()
         self.setWindowTitle("Saypoint · Quick ask")
         self.setWindowFlags(Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
         self.showNormal()
@@ -243,10 +282,14 @@ class Window(QMainWindow):
     def open_app(self):
         self.cancel()
         self.mode = "app"
+        self.sidebar.show()
+        self.welcome.show()
+        self.subtitle.show()
         self.setWindowTitle("Saypoint · Home")
         self.setWindowFlags(Qt.WindowType.Window)
         self.showFullScreen()
         self.query.setFocus()
+        self.set_status("Ready when you are. Type a question or share a screen.")
 
     def set_status(self, text):
         self.status_label.setText(text)
@@ -339,6 +382,7 @@ class Window(QMainWindow):
         ).copy()
         self.canvas.set_image(image, self.frame_id)
         self.canvas.show()
+        self.selection_tools.show()
         self.indicators.setText("MIC OFF · CAPTURE CLOSED · ONE FRAME")
         self.turn = None
         self.set_status(
@@ -506,6 +550,7 @@ class Window(QMainWindow):
         self.region = None
         self.canvas.clear()
         self.canvas.hide()
+        self.selection_tools.hide()
         self.review.clear()
         self.review.hide()
         self.query.clear()

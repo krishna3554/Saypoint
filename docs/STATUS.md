@@ -71,3 +71,13 @@ Automated fixtures and X11 startup do not satisfy Wayland release gates.
 - Final regression: 76 passed, 1 skipped (missing GStreamer base typelibs); lint and
   formatting pass. Current wheel content audit passed, including exclusion of credentials
   and captured media. Installed into a separate temporary environment for startup checks.
+
+## December 20 continuation
+
+- Refreshed the native interface against the official Clicky site/changelog: dotted
+  light workspace, flat cards, sidebar Home and compact popup. Rendered Home for review.
+- Regression suite: 76 passed, 1 skipped for missing GStreamer base typelibs.
+- Live synthetic text retry still returns HTTP 429 exhausted quota. End-to-end cloud
+  vision/transcription cannot be certified without available API credits.
+- Latest owner request explicitly asks to push development code. Feature-branch publication
+  is authorized; remaining acceptance gates still prevent claiming completion or merging.

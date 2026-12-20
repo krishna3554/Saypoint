@@ -23,3 +23,11 @@ Audio follows [Qt QAudioSource](https://doc.qt.io/qt-6/qaudiosource.html) and Qt
 Cloud adapters follow the official [speech-to-text guide](https://developers.openai.com/api/docs/guides/speech-to-text)
 and [GPT-4.1 mini model documentation](https://developers.openai.com/api/docs/models/gpt-4.1-mini).
 The original plan's local whisper path remains separate outstanding work.
+
+## December 20 interface pass
+
+Revisited the official site and v1.1.7 changelog. Its documented design uses soft dotted
+backgrounds, flat cards and a compact island, with a larger chat surface and sidebar.
+Saypoint now uses a light dotted workspace, quieter rounded cards, a Home sidebar,
+compact popup headings and selection controls shown only when a frame exists.
+This is a native Linux adaptation, not an assertion of exact visual or feature parity.
