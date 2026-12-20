@@ -81,3 +81,18 @@ Automated fixtures and X11 startup do not satisfy Wayland release gates.
   vision/transcription cannot be certified without available API credits.
 - Latest owner request explicitly asks to push development code. Feature-branch publication
   is authorized; remaining acceptance gates still prevent claiming completion or merging.
+
+## PR hardening pass
+
+- A new improvement branch targets the existing GitHub default branch,
+  `codex/desktop-assistant-alpha`; creating `main` is unnecessary for this PR.
+- Releasing a lasso outside the image now rejects the selection. Undoing an unfinished
+  or rejected stroke restores the previous completed selection instead of deleting it.
+- Capture validates dimensions, stride, offset and mapped-buffer length before copying
+  RGB rows. Truncated frames are rejected instead of reaching Qt image construction.
+- Added a threaded synthetic flow through recording, editable transcription, reviewed
+  crop upload and answer display using a mock API client. This is not live-AI evidence.
+- Validation: 87 tests passed, one GStreamer test skipped for missing system typelibs;
+  Ruff lint/format and native X11 startup smoke passed.
+- Live API credit exhaustion and actual Wayland/device acceptance remain open. GitHub
+  does not permit an author to approve their own PR; independent approval is outstanding.

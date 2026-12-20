@@ -166,3 +166,97 @@ def test_undo_and_clear_never_reuse_previous_frame(window):
     assert window.region is None
     window.cancel()
     assert not window.canvas.history
+
+
+def test_releasing_lasso_outside_image_does_not_accept_existing_loop(window):
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QPointF, Qt
+
+    turn = window.new_turn()
+    window.captured(turn.turn_id, Pixels(40, 40, b"\0" * 4800, "fixture"))
+    window.canvas.points = [QPointF(x, y) for x, y in [(1, 1), (25, 1), (25, 25), (1, 25), (1, 1)]]
+    window.canvas.drawing = True
+    event = SimpleNamespace(
+        button=lambda: Qt.MouseButton.LeftButton, position=lambda: QPointF(-10, -10)
+    )
+    window.canvas.mouseReleaseEvent(event)
+    assert window.region is None
+    assert not window.canvas.drawing and not window.canvas.points
+    assert "inside the image" in window.status_label.text()
+
+
+def test_undo_unfinished_lasso_restores_last_completed_region(window):
+    from PySide6.QtCore import QPointF
+
+    turn = window.new_turn()
+    window.captured(turn.turn_id, Pixels(40, 40, b"\0" * 4800, "fixture"))
+    completed = [QPointF(x, y) for x, y in [(1, 1), (25, 1), (25, 25), (1, 25), (1, 1)]]
+    window.canvas.history = [completed]
+    window.canvas.points = [QPointF(10, 10), QPointF(20, 20)]
+    window.canvas.drawing = True
+    window.canvas.undo_selection()
+    assert window.canvas.history == [completed]
+    assert window.canvas.points == completed
+    assert window.region is not None and window.region.frame_id == window.frame_id
+
+
+def test_synthetic_voice_selection_and_answer_flow(window, qt, monkeypatch):
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QPointF
+
+    from app.adapters.vision.openai_provider import OpenAIProvider
+    from app.core.selection import mask_selection
+
+    requests = []
+
+    class Client:
+        def __init__(self, **kwargs):
+            self.audio = SimpleNamespace(transcriptions=self)
+            self.responses = self
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def create(self, **kwargs):
+            requests.append(kwargs)
+            return SimpleNamespace(text="What is selected?", output_text="A synthetic region.")
+
+    def wait_idle():
+        deadline = time.monotonic() + 5
+        while window.jobs and time.monotonic() < deadline:
+            qt.processEvents()
+            # Release the GIL so Python's QThread worker can run its coroutine.
+            time.sleep(0.005)
+        assert not window.jobs
+
+    monkeypatch.setattr("app.ui.window.api_key", lambda: "synthetic-test-key")
+    window.preferences.local_only = False
+    window.provider_factory = lambda prefs, key: OpenAIProvider(prefs, key, Client)
+    turn = window.new_turn()
+    window.captured(turn.turn_id, Pixels(40, 40, b"\xff" * 4800, "fixture"))
+    points = [QPointF(x, y) for x, y in [(1, 1), (25, 1), (25, 25), (1, 25), (1, 1)]]
+    region = mask_selection(window.canvas.image, points, window.frame_id)
+    window.selected(region)
+    window.record()
+    window.record()
+    assert not requests
+    window.transcribe()
+    wait_idle()
+    assert window.query.text() == "What is selected?"
+    assert len(requests) == 1 and "file" in requests[0] and "input" not in requests[0]
+    window.send()
+    wait_idle()
+    assert window.answer.toPlainText() == "A synthetic region."
+    assert len(requests) == 2 and requests[1]["store"] is False
+    import base64
+
+    content = requests[1]["input"][0]["content"]
+    assert content[0]["text"] == "What is selected?"
+    assert base64.b64decode(content[1]["image_url"].split(",")[1]) == region.png
+    window.cancel()
+    assert not window.wav and window.region is None and not window.mic.active

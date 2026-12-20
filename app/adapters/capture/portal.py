@@ -23,6 +23,23 @@ class Pixels:
     source_id: str
 
 
+def packed_rgb(data, width, height, stride, offset):
+    """Copy complete RGB rows, refusing layouts that could produce a partial image."""
+    if (
+        width <= 0
+        or height <= 0
+        or width * height > 40_000_000
+        or stride < width * 3
+        or offset < 0
+        or offset + (height - 1) * stride + width * 3 > len(data)
+    ):
+        raise RuntimeError("Captured frame layout is unsupported. Share again.")
+    return b"".join(
+        bytes(data[offset + row * stride : offset + row * stride + width * 3])
+        for row in range(height)
+    )
+
+
 async def capture(turn: Turn, before_frame=None) -> Pixels:
     if not turn.consented:
         raise PermissionError("One-frame consent is required")
@@ -206,10 +223,7 @@ def read_frame(fd: int, node_id: int, turn: Turn) -> Pixels:
             try:
                 # Respect row stride (RGB widths need not be aligned to four bytes).
                 stride, offset = info.stride[0], info.offset[0]
-                rgb = b"".join(
-                    bytes(mapping.data[offset + row * stride : offset + row * stride + width * 3])
-                    for row in range(height)
-                )
+                rgb = packed_rgb(mapping.data, width, height, stride, offset)
             finally:
                 buffer.unmap(mapping)
             turn.check()
