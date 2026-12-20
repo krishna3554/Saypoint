@@ -61,12 +61,16 @@ class SelectionCanvas(QWidget):
         self.update()
 
     def mouseReleaseEvent(self, event):
-        if not self.drawing:
+        if not self.drawing or event.button() != Qt.MouseButton.LeftButton:
             return
         self.drawing = False
         point = image_point(event.position(), self.target(), self.image)
-        if point is not None:
-            self.points.append(point)
+        if point is None:
+            self.points = []
+            self.invalid.emit("Keep the circle inside the image and try again.")
+            self.update()
+            return
+        self.points.append(point)
         try:
             region = mask_selection(self.image, self.points, self.frame_id)
         except ValueError as exc:
@@ -87,8 +91,9 @@ class SelectionCanvas(QWidget):
 
     def undo_selection(self):
         self.drawing_started.emit()
+        unfinished = self.drawing or self.points != (self.history[-1] if self.history else [])
         self.drawing = False
-        if self.history:
+        if self.history and not unfinished:
             self.history.pop()
         self.points = list(self.history[-1]) if self.history else []
         if self.image is not None and self.points:
